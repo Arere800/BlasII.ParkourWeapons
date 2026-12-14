@@ -1,0 +1,103 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace BlasII.ParkourWeapons.Features;
+
+/// <summary>
+/// Aprende el estado de "caida normal" de cada animador del personaje
+/// (para cada arma, porque cada una tiene su propio controlador de animacion)
+/// y permite forzarlo cuando una animacion se queda atascada.
+/// </summary>
+internal static class FallAnimation
+{
+    private static readonly Dictionary<long, int> _fallStates = new();
+
+    private static long Key(Animator animator)
+    {
+        var controller = animator.runtimeAnimatorController;
+        long controllerId = controller == null ? 0 : controller.GetInstanceID();
+        return ((long)animator.GetInstanceID() << 32) ^ controllerId;
+    }
+
+    public static string CurrentClip(Animator animator)
+    {
+        var clips = animator.GetCurrentAnimatorClipInfo(0);
+        return clips.Length > 0 ? clips[0].clip.name : string.Empty;
+    }
+
+    /// <summary>Se llama cada frame: guarda el estado cuando el personaje cae normalmente</summary>
+    public static void Learn(Animator[] animators)
+    {
+        foreach (var animator in animators)
+        {
+            if (!animator.isActiveAndEnabled)
+                continue;
+
+            string clip = CurrentClip(animator);
+            if (!IsNormalFall(clip))
+                continue;
+
+            long key = Key(animator);
+            if (!_fallStates.ContainsKey(key))
+                ParkourWeapons.Debug($"Caida aprendida en {animator.name}: {clip}");
+            _fallStates[key] = animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
+        }
+    }
+
+    /// <summary>Animacion de caida normal (sin ataque ni picada)</summary>
+    private static bool IsNormalFall(string clip)
+    {
+        if (clip.Contains("jump_VerticalFalling"))
+            return true;
+        return clip.Contains("Falling") && !clip.Contains("ToFalling") && !clip.Contains("Plung")
+            && !clip.Contains("Attack") && !clip.Contains("Strike");
+    }
+
+    /// <summary>Indica si algun animador esta en una animacion cuyo nombre contiene todos los textos</summary>
+    public static bool AnyClipContains(Animator[] animators, params string[] parts)
+    {
+        foreach (var animator in animators)
+        {
+            if (!animator.isActiveAndEnabled)
+                continue;
+            string clip = CurrentClip(animator);
+            bool all = true;
+            foreach (var part in parts)
+            {
+                if (!clip.Contains(part)) { all = false; break; }
+            }
+            if (all)
+                return true;
+        }
+        return false;
+    }
+
+    /// <summary>Pone todos los animadores en la caida normal. Devuelve cuantos pudo cambiar</summary>
+    public static int Force(Animator[] animators)
+    {
+        int count = 0;
+        foreach (var animator in animators)
+        {
+            if (!animator.isActiveAndEnabled)
+                continue;
+            if (_fallStates.TryGetValue(Key(animator), out int state))
+            {
+                animator.Play(state, 0, 0f);
+                count++;
+            }
+        }
+        return count;
+    }
+
+    /// <summary>Texto con la animacion actual de cada animador (para el registro)</summary>
+    public static string Describe(Animator[] animators)
+    {
+        var parts = new List<string>();
+        foreach (var animator in animators)
+        {
+            if (animator.isActiveAndEnabled && (animator.name == "weapon" || animator.name == "armor_indexed"))
+                parts.Add(animator.name + "=" + CurrentClip(animator));
+        }
+        return string.Join(", ", parts);
+    }
+}
