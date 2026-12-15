@@ -1,10 +1,9 @@
 # Parkour Weapons (Blasphemous 2)
 
-Mejoras de movimiento para las armas de Blasphemous 2.
-
-| Arma | Cambio |
-|---|---|
-| Sarmiento y Centella | Pogos ilimitados en el aire; cada pogo que acierta recarga el doble salto y el dash aereo |
-| Ruego al Alba | El ataque en caida se cancela con el boton de curarse (recarga doble salto y dash) y se puede dirigir hacia los lados mientras cae |
-| Embrujo | Enganche a enemigos lejanos |
-
+| Weapon | What it does | Button |
+|---|---|---|
+| Sarmiento & Centella | Unlimited pogos in the air, always with the same bounce force. Each pogo that hits refreshes the double jump and air dash | Down attack in the air (as usual) |
+| Sarmiento & Centella | Silver Cross no longer gives an upward impulse or counts as a pogo | — |
+| Ruego al Alba | Cancel the plunging attack in mid-air (refreshes the double jump and air dash) | Flask (heal) |
+| Ruego al Alba | Steer the plunge left or right while falling | Move left / right |
+| Embrujo | Grapple to distant enemies: pulls you next to them with invulnerability and no contact damage | Whip grapple (as usual) |

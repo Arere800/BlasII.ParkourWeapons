@@ -16,6 +16,12 @@ public class PWConfig
     /// <summary>Cada pogo que acierta recarga el doble salto y el dash aereo</summary>
     public bool RapierPogoRefreshesMovement { get; set; } = true;
 
+    /// <summary>El rebote del pogo tiene siempre la fuerza maxima (no importa la velocidad de caida)</summary>
+    public bool RapierConstantPogoForce { get; set; } = true;
+
+    /// <summary>La Cruz de Plata ya no da impulso hacia arriba ni cuenta como pogo</summary>
+    public bool RapierAirCrossNoImpulse { get; set; } = true;
+
     // ---------- Ruego al Alba ----------
 
     /// <summary>Permite cancelar el ataque en caida (y la picada larga) con un boton</summary>
@@ -53,8 +59,8 @@ public class PWConfig
     /// <summary>Segundos que se espera antes de forzar la animacion de caida si se atasca</summary>
     public float WhipStuckAnimTime { get; set; } = 0.1f;
 
-    /// <summary>Segundos extra sin dano por contacto despues de terminar el tiron</summary>
-    public float WhipContactProtectionExtra { get; set; } = 0.16f;
+    /// <summary>Segundos extra de invulnerabilidad y sin dano por contacto despues de terminar el tiron</summary>
+    public float WhipContactProtectionExtra { get; set; } = 0.23f;
 
     // ---------- Depuracion ----------
 

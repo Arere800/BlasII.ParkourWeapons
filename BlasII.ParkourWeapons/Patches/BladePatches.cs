@@ -21,25 +21,7 @@ namespace BlasII.ParkourWeapons.Patches;
 [HarmonyPatch(typeof(BladePlungeTransitionsLogic), nameof(BladePlungeTransitionsLogic.Update))]
 class BladePlungeTransitionsLogic_Update_Patch
 {
-    private static CharacterMotor2D _motor;
-
     private static PWConfig Config => Main.ParkourWeapons.Config;
-
-    private static CharacterMotor2D Motor
-    {
-        get
-        {
-            if (_motor == null)
-            {
-                // El motor de movimiento cuelga del CharacterController2D del jugador
-                var player = CoreCache.PlayerSpawn?.PlayerInstance;
-                var controller = player != null ? player.GetComponentInChildren<CharacterController2D>() : null;
-                if (controller != null)
-                    _motor = controller.characterMotor;
-            }
-            return _motor;
-        }
-    }
 
     private static ButtonType CancelButton
     {
@@ -81,20 +63,16 @@ class BladePlungeTransitionsLogic_Update_Patch
         if (!Config.BladePlungeCancel && !Config.BladePlungeSteer)
             return;
 
-        var player = CoreCache.PlayerSpawn?.PlayerInstance;
-        if (player == null)
+        var motor = PlayerCache.Motor;
+        if (PlayerCache.Player == null || motor == null)
             return;
-
-        var animators = player.GetComponentsInChildren<Animator>();
-        var motor = Motor;
-        if (motor == null)
-            return;
+        var animators = PlayerCache.Animators;
 
         bool grounded = motor.IsGrounded;
         float velY = motor.Velocity.y;
 
         // Fase de caida de la picada (no la preparacion ni el aterrizaje)
-        bool fallingPhase = FallAnimation.AnyClipContains(animators, "PlungingStrike", "Loop");
+        bool fallingPhase = FallAnimation.ClipContains(PlayerCache.BodyAnimator, "PlungingStrike", "Loop");
         bool fastFall = !grounded && velY < -Config.BladePlungeFastFallSpeed;
         bool attackPlunge = __instance.currentlyPlunging || IsExecutingPlunge(__instance);
         bool inPlunge = attackPlunge || fastFall || fallingPhase;

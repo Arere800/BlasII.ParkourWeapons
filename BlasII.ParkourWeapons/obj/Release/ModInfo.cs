@@ -1,1 +1,0 @@
-namespace BlasII.ParkourWeapons { internal static class ModInfo { public const string MOD_ID = "BlasII.ParkourWeapons"; public const string MOD_NAME = "Parkour Weapons"; public const string MOD_AUTHOR = "Sully"; public const string MOD_VERSION = "0.3.0"; } }

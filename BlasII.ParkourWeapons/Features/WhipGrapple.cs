@@ -1,5 +1,4 @@
 using BlasII.ModdingAPI;
-using Il2CppTGK.Game;
 using Il2CppTGK.Game.Components.Abilities;
 using Il2CppTGK.Game.Components.Attack;
 using Il2CppTGK.Game.Components.Geo;
@@ -63,7 +62,7 @@ internal class WhipGrapple
 
     public void Tick()
     {
-        var player = CoreCache.PlayerSpawn?.PlayerInstance;
+        var player = PlayerCache.Player;
         if (player == null)
             return;
 
@@ -71,13 +70,15 @@ internal class WhipGrapple
         if (_ability == null || !_ability.isActiveAndEnabled)
         {
             // Embrujo no esta equipado: no dejar protecciones activas
-            StopProtection();
+            if (_dodging || _contactOn)
+                StopProtection();
             return;
         }
 
         var playerPos = player.transform.position;
-        var animators = player.GetComponentsInChildren<Animator>();
-        string stuckClip = ReadAnimators(animators);
+        var animators = PlayerCache.Animators;
+        // Solo hace falta mirar las animaciones mientras se espera el final del tiron
+        string stuckClip = _waitingEnd ? ReadAnimators(animators) : null;
 
         UpdateEnemyPoints(playerPos);
         UpdateCycle(animators, stuckClip);
@@ -87,8 +88,9 @@ internal class WhipGrapple
 
     private void RefreshCache()
     {
+        // Buscar en la escena es caro: solo cada REFRESH_TIME, este o no equipado Embrujo
         _refreshLeft -= Time.deltaTime;
-        if (_refreshLeft > 0 && _ability != null)
+        if (_refreshLeft > 0)
             return;
         _refreshLeft = REFRESH_TIME;
 
@@ -191,6 +193,11 @@ internal class WhipGrapple
                 _waitingEnd = false;
                 _contactLeft = 0;
                 SetContactProtection(true);
+
+                // Invulnerabilidad total (como Tiento a tus Cabellos Espinados):
+                // se renueva cada frame y dura un poco mas al terminar el tiron
+                if (_ability.attackReceiver != null)
+                    _ability.attackReceiver.ApplyInvincibilityTime(Config.WhipContactProtectionExtra);
             }
             else
             {

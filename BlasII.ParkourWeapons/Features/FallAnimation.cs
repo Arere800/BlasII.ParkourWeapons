@@ -26,8 +26,17 @@ internal static class FallAnimation
     }
 
     /// <summary>Se llama cada frame: guarda el estado cuando el personaje cae normalmente</summary>
+    private const float LEARN_INTERVAL = 0.1f;
+    private static float _learnLeft;
+
     public static void Learn(Animator[] animators)
     {
+        // No hace falta revisarlo en cada frame
+        _learnLeft -= Time.deltaTime;
+        if (_learnLeft > 0)
+            return;
+        _learnLeft = LEARN_INTERVAL;
+
         foreach (var animator in animators)
         {
             if (!animator.isActiveAndEnabled)
@@ -51,6 +60,20 @@ internal static class FallAnimation
             return true;
         return clip.Contains("Falling") && !clip.Contains("ToFalling") && !clip.Contains("Plung")
             && !clip.Contains("Attack") && !clip.Contains("Strike");
+    }
+
+    /// <summary>Indica si la animacion de un animador contiene todos los textos</summary>
+    public static bool ClipContains(Animator animator, params string[] parts)
+    {
+        if (animator == null || !animator.isActiveAndEnabled)
+            return false;
+        string clip = CurrentClip(animator);
+        foreach (var part in parts)
+        {
+            if (!clip.Contains(part))
+                return false;
+        }
+        return true;
     }
 
     /// <summary>Indica si algun animador esta en una animacion cuyo nombre contiene todos los textos</summary>

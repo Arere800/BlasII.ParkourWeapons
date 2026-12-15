@@ -23,12 +23,11 @@ public class ParkourWeapons : BlasIIMod
 
     protected override void OnUpdate()
     {
-        var player = Il2CppTGK.Game.CoreCache.PlayerSpawn?.PlayerInstance;
-        if (player == null)
+        if (!PlayerCache.Update())
             return;
 
         // Aprender la animacion de caida normal de cada arma
-        FallAnimation.Learn(player.GetComponentsInChildren<UnityEngine.Animator>());
+        FallAnimation.Learn(PlayerCache.Animators);
 
         if (Config.WhipEnemyGrapple)
             WhipGrapple.Tick();
@@ -36,6 +35,7 @@ public class ParkourWeapons : BlasIIMod
 
     protected override void OnSceneLoaded(string sceneName)
     {
+        PlayerCache.Clear();
         WhipGrapple.OnSceneChanged();
     }
 
