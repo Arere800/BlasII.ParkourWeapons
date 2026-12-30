@@ -23,13 +23,20 @@ class BladePlungeTransitionsLogic_Update_Patch
 {
     private static PWConfig Config => Main.ParkourWeapons.Config;
 
+    // El nombre del boton se convierte solo cuando cambia (no en cada frame)
+    private static string _buttonName;
+    private static ButtonType _button = ButtonType.Flask;
+
     private static ButtonType CancelButton
     {
         get
         {
-            return Enum.TryParse(Config.BladePlungeCancelButton, true, out ButtonType button)
-                ? button
-                : ButtonType.Flask;
+            if (_buttonName != Config.BladePlungeCancelButton)
+            {
+                _buttonName = Config.BladePlungeCancelButton;
+                _button = Enum.TryParse(_buttonName, true, out ButtonType button) ? button : ButtonType.Flask;
+            }
+            return _button;
         }
     }
 
@@ -63,18 +70,38 @@ class BladePlungeTransitionsLogic_Update_Patch
         if (!Config.BladePlungeCancel && !Config.BladePlungeSteer)
             return;
 
+        long start = PerformanceOverlay.Start();
+        try
+        {
+            Run(__instance);
+        }
+        finally
+        {
+            PerformanceOverlay.Stop(start);
+        }
+    }
+
+    private static void Run(BladePlungeTransitionsLogic __instance)
+    {
         var motor = PlayerCache.Motor;
         if (PlayerCache.Player == null || motor == null)
             return;
         var animators = PlayerCache.Animators;
 
         bool grounded = motor.IsGrounded;
-        float velY = motor.Velocity.y;
 
-        // Fase de caida de la picada (no la preparacion ni el aterrizaje)
-        bool fallingPhase = FallAnimation.ClipContains(PlayerCache.BodyAnimator, "PlungingStrike", "Loop");
+        // En el suelo y sin nada pendiente no hay nada que hacer (es lo mas comun)
+        if (grounded && _holdLeft <= 0 && !_steering)
+            return;
+
+        float velY = motor.Velocity.y;
         bool fastFall = !grounded && velY < -Config.BladePlungeFastFallSpeed;
         bool attackPlunge = __instance.currentlyPlunging || IsExecutingPlunge(__instance);
+
+        // Fase de caida de la picada (no la preparacion ni el aterrizaje).
+        // Leer la animacion es caro: solo si puede estar en picada
+        bool fallingPhase = (attackPlunge || fastFall || _holdLeft > 0 || _steering || velY < -5f)
+            && FallAnimation.ClipContains(PlayerCache.BodyAnimator, "PlungingStrike", "Loop");
         bool inPlunge = attackPlunge || fastFall || fallingPhase;
 
         // ---- Seguir frenando justo despues de cancelar

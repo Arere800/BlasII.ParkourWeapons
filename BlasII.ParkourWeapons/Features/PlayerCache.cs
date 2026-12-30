@@ -11,7 +11,7 @@ namespace BlasII.ParkourWeapons.Features;
 /// </summary>
 internal static class PlayerCache
 {
-    private const float REFRESH_TIME = 1f;
+    private const float REFRESH_TIME = 2f;
 
     private static int _playerId;
     private static float _refreshLeft;
@@ -35,7 +35,8 @@ internal static class PlayerCache
 
         _refreshLeft -= Time.deltaTime;
         int id = player.GetInstanceID();
-        if (id != _playerId || _refreshLeft <= 0 || Motor == null)
+        // Solo se busca al cambiar de personaje o cada REFRESH_TIME (antes, si faltaba el motor, se buscaba cada frame)
+        if (id != _playerId || _refreshLeft <= 0)
         {
             _playerId = id;
             _refreshLeft = REFRESH_TIME;

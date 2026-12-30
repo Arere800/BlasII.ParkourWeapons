@@ -10,4 +10,10 @@ internal class Main : MelonMod
     {
         ParkourWeapons = new ParkourWeapons();
     }
+
+    /// <summary>Contador de FPS en pantalla (opcion ShowFps)</summary>
+    public override void OnGUI()
+    {
+        Features.PerformanceOverlay.Draw();
+    }
 }

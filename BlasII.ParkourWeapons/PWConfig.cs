@@ -62,6 +62,14 @@ public class PWConfig
     /// <summary>Segundos extra de invulnerabilidad y sin dano por contacto despues de terminar el tiron</summary>
     public float WhipContactProtectionExtra { get; set; } = 0.23f;
 
+    // ---------- Rendimiento ----------
+
+    /// <summary>Muestra los FPS y el tiempo que usa el mod en cada frame (arriba a la izquierda)</summary>
+    public bool ShowFps { get; set; } = false;
+
+    /// <summary>Tecla para mostrar u ocultar los FPS (nombre de tecla de Unity, por ejemplo F10). Vacio = sin tecla</summary>
+    public string FpsToggleKey { get; set; } = "F10";
+
     // ---------- Depuracion ----------
 
     /// <summary>Escribe en el log de MelonLoader lo que va haciendo el mod</summary>

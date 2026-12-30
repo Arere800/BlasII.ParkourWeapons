@@ -19,16 +19,19 @@ internal class WhipGrapple
 {
     private const string ENEMY_POINT_PREFIX = "ENXX";
     private const int CONTACT_REQUEST_ID = 770011;
-    private const float REFRESH_TIME = 0.5f;
+    private const float REFRESH_TIME = 1f;          // puntos de enemigos (con Embrujo equipado)
+    private const float ABILITY_SEARCH_TIME = 2f;   // buscar la habilidad si todavia no se encontro
     private const float MAX_END_WAIT = 1.5f;
     private const float POINT_GRACE = 0.3f;
 
     // Cache de objetos de la escena
-    private AttractorHitPoint[] _points = new AttractorHitPoint[0];
+    // Solo los puntos de enemigos (se filtran al buscar, no en cada frame)
+    private readonly List<AttractorHitPoint> _enemyPoints = new();
     private AttractorAbility _ability;
     private AttractorAimAbility _aim;
     private int _configuredAimId;
     private float _refreshLeft;
+    private bool _wasActive;
 
     // Posiciones originales de los puntos de llegada de los enemigos
     private readonly Dictionary<int, Vector3> _originalPoints = new();
@@ -49,7 +52,7 @@ internal class WhipGrapple
     public void OnSceneChanged()
     {
         StopProtection();
-        _points = new AttractorHitPoint[0];
+        _enemyPoints.Clear();
         _ability = null;
         _aim = null;
         _configuredAimId = 0;
@@ -67,7 +70,15 @@ internal class WhipGrapple
             return;
 
         RefreshCache();
-        if (_ability == null || !_ability.isActiveAndEnabled)
+        bool active = _ability != null && _ability.isActiveAndEnabled;
+        if (active && !_wasActive)
+        {
+            // Se acaba de equipar Embrujo: buscar los puntos ya, sin esperar
+            _refreshLeft = 0;
+            RefreshCache();
+        }
+        _wasActive = active;
+        if (!active)
         {
             // Embrujo no esta equipado: no dejar protecciones activas
             if (_dodging || _contactOn)
@@ -88,15 +99,31 @@ internal class WhipGrapple
 
     private void RefreshCache()
     {
-        // Buscar en la escena es caro: solo cada REFRESH_TIME, este o no equipado Embrujo
+        // Buscar en la escena es caro: se hace poco y solo lo necesario
         _refreshLeft -= Time.deltaTime;
         if (_refreshLeft > 0)
             return;
+
+        // La habilidad y el apuntado estan en el personaje: se buscan solo si faltan
+        if (_ability == null)
+            _ability = Object.FindObjectOfType<AttractorAbility>();
+        if (_aim == null)
+            _aim = Object.FindObjectOfType<AttractorAimAbility>();
+
+        // Sin Embrujo equipado no hace falta buscar los puntos de los enemigos
+        if (_ability == null || !_ability.isActiveAndEnabled)
+        {
+            _refreshLeft = ABILITY_SEARCH_TIME;
+            return;
+        }
         _refreshLeft = REFRESH_TIME;
 
-        _points = Object.FindObjectsOfType<AttractorHitPoint>();
-        _ability = Object.FindObjectOfType<AttractorAbility>();
-        _aim = Object.FindObjectOfType<AttractorAimAbility>();
+        _enemyPoints.Clear();
+        foreach (var point in Object.FindObjectsOfType<AttractorHitPoint>())
+        {
+            if (point != null && point.attractPoint != null && point.name.StartsWith(ENEMY_POINT_PREFIX))
+                _enemyPoints.Add(point);
+        }
 
         // Alcances del apuntado (una vez por instancia)
         if (_aim != null && _aim.GetInstanceID() != _configuredAimId)
@@ -139,9 +166,9 @@ internal class WhipGrapple
 
     private void UpdateEnemyPoints(Vector3 playerPos)
     {
-        foreach (var point in _points)
+        foreach (var point in _enemyPoints)
         {
-            if (point == null || point.attractPoint == null || !point.name.StartsWith(ENEMY_POINT_PREFIX))
+            if (point == null || point.attractPoint == null)
                 continue;
 
             var target = point.attractPoint;

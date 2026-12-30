@@ -23,14 +23,23 @@ public class ParkourWeapons : BlasIIMod
 
     protected override void OnUpdate()
     {
-        if (!PlayerCache.Update())
-            return;
+        PerformanceOverlay.Update();
+        long start = PerformanceOverlay.Start();
+        try
+        {
+            if (!PlayerCache.Update())
+                return;
 
-        // Aprender la animacion de caida normal de cada arma
-        FallAnimation.Learn(PlayerCache.Animators);
+            // Aprender la animacion de caida normal de cada arma
+            FallAnimation.Learn(PlayerCache.Animators);
 
-        if (Config.WhipEnemyGrapple)
-            WhipGrapple.Tick();
+            if (Config.WhipEnemyGrapple)
+                WhipGrapple.Tick();
+        }
+        finally
+        {
+            PerformanceOverlay.Stop(start);
+        }
     }
 
     protected override void OnSceneLoaded(string sceneName)

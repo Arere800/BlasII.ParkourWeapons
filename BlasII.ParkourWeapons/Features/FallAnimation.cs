@@ -42,13 +42,16 @@ internal static class FallAnimation
             if (!animator.isActiveAndEnabled)
                 continue;
 
+            // Ya se conoce la caida de este animador con esta arma: no hace falta leer su animacion
+            long key = Key(animator);
+            if (_fallStates.ContainsKey(key))
+                continue;
+
             string clip = CurrentClip(animator);
             if (!IsNormalFall(clip))
                 continue;
 
-            long key = Key(animator);
-            if (!_fallStates.ContainsKey(key))
-                ParkourWeapons.Debug($"Caida aprendida en {animator.name}: {clip}");
+            ParkourWeapons.Debug($"Caida aprendida en {animator.name}: {clip}");
             _fallStates[key] = animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
         }
     }
