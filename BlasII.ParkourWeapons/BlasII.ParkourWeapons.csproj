@@ -10,7 +10,7 @@
     <Authors>Arere800</Authors>
     <Company>Arere800</Company>
     <Description>Movement tweaks for the weapons of Blasphemous 2</Description>
-    <Version>0.4.1</Version>
+    <Version>0.4.2</Version>
 
     <RootNamespace>BlasII.ParkourWeapons</RootNamespace>
     <TargetName>ParkourWeapons</TargetName>
