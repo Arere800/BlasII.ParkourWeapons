@@ -23,6 +23,8 @@ internal class WhipGrapple
     private const float ABILITY_SEARCH_TIME = 2f;   // buscar la habilidad si todavia no se encontro
     private const float MAX_END_WAIT = 1.5f;
     private const float POINT_GRACE = 0.3f;
+    private const float POINTS_INTERVAL = 0.1f;     // los puntos se colocan 10 veces por segundo
+    private const float POINTS_MARGIN = 2f;          // margen sobre el alcance para considerar un enemigo cercano
 
     // Cache de objetos de la escena
     // Solo los puntos de enemigos (se filtran al buscar, no en cada frame)
@@ -45,6 +47,7 @@ internal class WhipGrapple
     private float _sinceEnd;
     private float _stuck;
     private float _pointGrace;
+    private float _pointsLeft;
 
     private PWConfig Config => Main.ParkourWeapons.Config;
 
@@ -61,6 +64,7 @@ internal class WhipGrapple
         _enemyPull = false;
         _waitingEnd = false;
         _pointGrace = 0;
+        _pointsLeft = 0;
     }
 
     public void Tick()
@@ -91,7 +95,18 @@ internal class WhipGrapple
         // Solo hace falta mirar las animaciones mientras se espera el final del tiron
         string stuckClip = _waitingEnd ? ReadAnimators(animators) : null;
 
-        UpdateEnemyPoints(playerPos);
+        // Durante el tiron (y mientras termina) los puntos se dejan quietos: el destino ya esta elegido.
+        // El resto del tiempo se colocan 10 veces por segundo, no en cada frame
+        bool pulling = _ability.attractorPoint != null || _waitingEnd;
+        if (!pulling)
+        {
+            _pointsLeft -= Time.deltaTime;
+            if (_pointsLeft <= 0)
+            {
+                _pointsLeft = POINTS_INTERVAL;
+                UpdateEnemyPoints(playerPos);
+            }
+        }
         UpdateCycle(animators, stuckClip);
     }
 
@@ -131,7 +146,6 @@ internal class WhipGrapple
             _configuredAimId = _aim.GetInstanceID();
             _aim.distance = Config.WhipGrappleRange;
             _aim.distanceForEnemies = Config.WhipAttackRange;
-            ParkourWeapons.Debug($"Embrujo: alcance enganche={Config.WhipGrappleRange}, ataque={Config.WhipAttackRange}");
         }
     }
 
@@ -158,8 +172,7 @@ internal class WhipGrapple
 
     private static void ForceFall(Animator[] animators)
     {
-        int count = FallAnimation.Force(animators);
-        ParkourWeapons.Debug($"Embrujo: animacion de caida forzada en {count} animadores");
+        FallAnimation.Force(animators);
     }
 
     // ---------------------------------------------------------------- puntos
@@ -182,6 +195,10 @@ internal class WhipGrapple
             var basePos = target.parent != null ? target.parent.TransformPoint(original) : target.position;
             var toPlayer = playerPos - basePos;
             toPlayer.z = 0;
+
+            // Enemigos lejos del alcance: no hace falta tocar su punto
+            if (toPlayer.magnitude > Config.WhipGrappleRange + POINTS_MARGIN)
+                continue;
 
             bool attack = toPlayer.magnitude <= Config.WhipAttackRange;
             point.isEnemyAttractor = attack;
@@ -302,7 +319,6 @@ internal class WhipGrapple
             _ability.attackReceiver.RemoveIgnoreContactDamageRequest(CONTACT_REQUEST_ID);
 
         _contactOn = value;
-        ParkourWeapons.Debug($"Embrujo: sin dano por contacto = {value}");
     }
 
     /// <summary>Quita invulnerabilidad y proteccion si quedaron activas</summary>

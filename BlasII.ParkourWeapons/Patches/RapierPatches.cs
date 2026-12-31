@@ -13,8 +13,20 @@ internal static class RapierHelper
 {
     private static PlayerControllerRef _playerController;
 
+    // Resultado guardado por objeto: leer el nombre en cada golpe crea texto temporal
+    private static readonly System.Collections.Generic.Dictionary<int, bool> _isRapier = new();
+
     /// <summary>El HitJump del estoque vive en el objeto "rapier_attacks(Clone)"</summary>
-    public static bool IsRapier(HitJump hitJump) => hitJump.gameObject.name.Contains("rapier");
+    public static bool IsRapier(HitJump hitJump)
+    {
+        int id = hitJump.GetInstanceID();
+        if (!_isRapier.TryGetValue(id, out bool rapier))
+        {
+            rapier = hitJump.gameObject.name.Contains("rapier");
+            _isRapier[id] = rapier;
+        }
+        return rapier;
+    }
 
     /// <summary>Aplica el maximo de pogos de la configuracion</summary>
     public static void ApplyMaxPogos(HitJump hitJump)
@@ -107,7 +119,6 @@ class HitJump_OnAttackHit_Prefix_Patch
         {
             if (config.RapierAirCrossNoImpulse)
             {
-                ParkourWeapons.Debug("Cruz de Plata: impulso anulado");
                 return false;
             }
             return true;
@@ -150,6 +161,5 @@ class HitJump_OnAttackHit_Patch
 
         controller.ResetAirJumps();
         controller.ResetAirDash();
-        ParkourWeapons.Debug("Pogo: doble salto y dash aereo recargados");
     }
 }

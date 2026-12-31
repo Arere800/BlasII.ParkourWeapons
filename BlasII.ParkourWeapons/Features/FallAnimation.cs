@@ -19,10 +19,25 @@ internal static class FallAnimation
         return ((long)animator.GetInstanceID() << 32) ^ controllerId;
     }
 
+    // Nombre de la animacion de cada estado, para no pedirlo al juego cada vez
+    // (pedir la lista de clips crea objetos temporales que despues hay que limpiar)
+    private static readonly Dictionary<long, string> _clipNames = new();
+
     public static string CurrentClip(Animator animator)
     {
+        var controller = animator.runtimeAnimatorController;
+        long controllerId = controller == null ? 0 : controller.GetInstanceID();
+        int state = animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
+        long key = (controllerId << 32) ^ (uint)state;
+
+        if (_clipNames.TryGetValue(key, out string name))
+            return name;
+
         var clips = animator.GetCurrentAnimatorClipInfo(0);
-        return clips.Length > 0 ? clips[0].clip.name : string.Empty;
+        name = clips.Length > 0 ? clips[0].clip.name : string.Empty;
+        if (name.Length > 0)
+            _clipNames[key] = name;  // si aun no tiene clip se vuelve a preguntar despues
+        return name;
     }
 
     /// <summary>Se llama cada frame: guarda el estado cuando el personaje cae normalmente</summary>
@@ -51,7 +66,6 @@ internal static class FallAnimation
             if (!IsNormalFall(clip))
                 continue;
 
-            ParkourWeapons.Debug($"Caida aprendida en {animator.name}: {clip}");
             _fallStates[key] = animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
         }
     }

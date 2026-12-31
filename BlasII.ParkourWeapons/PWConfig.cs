@@ -69,9 +69,4 @@ public class PWConfig
 
     /// <summary>Tecla para mostrar u ocultar los FPS (nombre de tecla de Unity, por ejemplo F10). Vacio = sin tecla</summary>
     public string FpsToggleKey { get; set; } = "F10";
-
-    // ---------- Depuracion ----------
-
-    /// <summary>Escribe en el log de MelonLoader lo que va haciendo el mod</summary>
-    public bool DebugLog { get; set; } = false;
 }

@@ -157,7 +157,7 @@ class BladePlungeTransitionsLogic_Update_Patch
             _steering = false;
         }
 
-        int forced = FallAnimation.Force(animators);
+        FallAnimation.Force(animators);
         _holdLeft = HOLD_TIME;
 
         // Recargar doble salto y dash aereo
@@ -171,6 +171,5 @@ class BladePlungeTransitionsLogic_Update_Patch
             }
         }
 
-        ParkourWeapons.Debug($"Picada cancelada (velY={velY:0.0}, caida forzada en {forced} animadores)");
     }
 }

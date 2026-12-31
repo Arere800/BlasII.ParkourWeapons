@@ -30,8 +30,10 @@ public class ParkourWeapons : BlasIIMod
             if (!PlayerCache.Update())
                 return;
 
-            // Aprender la animacion de caida normal de cada arma
-            FallAnimation.Learn(PlayerCache.Animators);
+            // Aprender la animacion de caida normal de cada arma (solo tiene sentido en el aire)
+            var motor = PlayerCache.Motor;
+            if (motor == null || !motor.IsGrounded)
+                FallAnimation.Learn(PlayerCache.Animators);
 
             if (Config.WhipEnemyGrapple)
                 WhipGrapple.Tick();
@@ -51,12 +53,5 @@ public class ParkourWeapons : BlasIIMod
     protected override void OnSceneUnloaded(string sceneName)
     {
         WhipGrapple.OnSceneChanged();
-    }
-
-    /// <summary>Mensaje de depuracion, solo si DebugLog esta activado</summary>
-    internal static void Debug(string message)
-    {
-        if (Main.ParkourWeapons?.Config?.DebugLog == true)
-            ModLog.Info(message);
     }
 }

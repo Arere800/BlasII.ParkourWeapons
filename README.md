@@ -56,7 +56,6 @@ Options are in `Modding/config/Parkour Weapons.cfg` (created on first launch). R
 | `whipContactProtectionExtra` | 0.23 | Extra seconds of protection after the pull |
 | `showFps` | false | Show the FPS counter |
 | `fpsToggleKey` | `F10` | Key to show/hide the FPS counter (empty = no key) |
-| `debugLog` | false | Write what the mod is doing to the MelonLoader log |
 
 ## Credits
 
